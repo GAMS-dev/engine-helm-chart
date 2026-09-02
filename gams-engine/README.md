@@ -77,7 +77,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.apiVersion2.resources.limits | object | `{"memory":"1000Mi"}` | Resource limits |
 | broker.apiVersion2.resources.requests | object | `{"cpu":"600m","memory":"1000Mi"}` | Resource requests |
 | broker.apiVersion2.service.annotations | object | `{}` |  |
-| broker.apiVersion2.service.port | int | `80` | Service Port |
+| broker.apiVersion2.service.port | int | `5000` | Service Port |
 | broker.apiVersion2.service.type | string | `"ClusterIP"` | Service Type (ClusterIP, NodePort, LoadBalancer) |
 | broker.extraEnv | list | `[]` | Extra environment variables for broker |
 | broker.maxReplicas | int | `10` | Max replicas for Broker HPA |
@@ -86,7 +86,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.monitoring.podMonitorEnabled | bool | `false` | Create a Prometheus Operator PodMonitor |
 | broker.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | broker.networkPolicy.extraIngress | list | `[]` | Extra ingress rules |
-| broker.networkPolicy.ingress | list | `[{"ports":[{"port":80,"protocol":"TCP"}]}]` | Ingress rules for the Broker |
+| broker.networkPolicy.ingress | list | `[{"ports":[{"port":4000,"protocol":"TCP"}]}]` | Ingress rules for the Broker |
 | broker.nginx.disableRequestLimit | bool | `false` | Disable nginx request rate limiting (5r/s, burst 20) on the Broker |
 | broker.nginx.image.pullSecrets | list | `[]` | Image pull secrets |
 | broker.nginx.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -95,7 +95,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.nginx.resources.limits | object | `{"memory":"200Mi"}` | Resource limits |
 | broker.nginx.resources.requests | object | `{"cpu":"100m","memory":"100Mi"}` | Resource requests |
 | broker.service.annotations | object | `{}` |  |
-| broker.service.port | int | `80` | Service Port |
+| broker.service.port | int | `4000` | Service Port |
 | broker.service.type | string | `"ClusterIP"` | Service Type (ClusterIP, NodePort, LoadBalancer) |
 | broker.uwsgi.image.pullSecrets | list | `[]` | Image pull secrets |
 | broker.uwsgi.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -210,10 +210,16 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | jobSpawner.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | jobSpawner.resources.limits | object | `{"memory":"500Mi"}` | Resource limits |
 | jobSpawner.resources.requests | object | `{"cpu":"100m","memory":"500Mi"}` | Resource requests |
+| jobSpawner.workerImage | object | `{"pullSecrets":[],"registry":"docker.io/gams","repository":"engine-worker-main","tag":""}` | The worker pod's main container - supervisor. |
 | jobSpawner.workerImage.pullSecrets | list | `[]` | Worker Image pull secrets |
 | jobSpawner.workerImage.registry | string | `"docker.io/gams"` | Worker Image registry |
-| jobSpawner.workerImage.repository | string | `"engine-worker"` | Worker Image repository |
+| jobSpawner.workerImage.repository | string | `"engine-worker-main"` | Worker Image repository |
 | jobSpawner.workerImage.tag | string | `""` | Worker Image tag |
+| jobSpawner.workerImageSidecar | object | `{"pullSecrets":[],"registry":"docker.io/gams","repository":"engine-worker-sidecar","tag":""}` | The worker pod's sidecar container - where a job actually runs. |
+| jobSpawner.workerImageSidecar.pullSecrets | list | `[]` | Worker sidecar image pull secrets |
+| jobSpawner.workerImageSidecar.registry | string | `"docker.io/gams"` | Worker sidecar image registry |
+| jobSpawner.workerImageSidecar.repository | string | `"engine-worker-sidecar"` | Worker sidecar image repository |
+| jobSpawner.workerImageSidecar.tag | string | `""` | Worker sidecar image tag |
 | jobSpawner.workerNetworkPolicy.extraEgress | list | `[]` | Extra egress rules for workers |
 | jobWatcher.affinity | object | `{}` | Affinity settings for pod assignment |
 | jobWatcher.extraEnv | list | `[]` | Extra environment variables for jobWatcher |

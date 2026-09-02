@@ -280,12 +280,12 @@ broker:
   networkPolicy:
     # Incoming traffic to broker
     # Set to [] to disable default access to broker (restrictive mode)
-    # Currently containerPort is 80
+    # Currently containerPort is 4000
 
     # -- Ingress rules for the Broker
     ingress:
       - ports:
-        - port: 80 # should be always 80 for broker
+        - port: 4000 # should be always 4000 for broker
           protocol: TCP
 
     # -- Extra ingress rules
@@ -301,7 +301,7 @@ broker:
     #        matchLabels:
     #          app.kubernetes.io/name: prometheus # prometheus stack pod labels
     #    ports:
-    #    - port: 80 # should be always 80 for broker
+    #    - port: 4000 # should be always 4000 for broker
     #      protocol: TCP
 
     # -- Extra egress rules
@@ -318,7 +318,7 @@ broker:
     # The port that the service will expose
 
     # -- Service Port
-    port: 80
+    port: 4000
 
     # The NodePort to assign (only used if type is "NodePort")
     # nodePort: ""
@@ -395,7 +395,7 @@ broker:
       # The port that the service will expose
 
       # -- Service Port
-      port: 80
+      port: 5000
 
       # The NodePort to assign (only used if type is "NodePort")
       # nodePort: ""
@@ -692,14 +692,26 @@ jobSpawner:
   # -- Affinity settings for pod assignment
   affinity: {}
 
+  # -- The worker pod's main container - supervisor.
   workerImage:
     # -- Worker Image registry
     registry: docker.io/gams
     # -- Worker Image repository
-    repository: engine-worker
+    repository: engine-worker-main
     # -- Worker Image tag
     tag: ""
     # -- Worker Image pull secrets
+    pullSecrets: []
+
+  # -- The worker pod's sidecar container - where a job actually runs.
+  workerImageSidecar:
+    # -- Worker sidecar image registry
+    registry: docker.io/gams
+    # -- Worker sidecar image repository
+    repository: engine-worker-sidecar
+    # -- Worker sidecar image tag
+    tag: ""
+    # -- Worker sidecar image pull secrets
     pullSecrets: []
 
   image:
