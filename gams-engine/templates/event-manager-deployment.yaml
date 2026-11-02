@@ -28,9 +28,11 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.eventManager.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-event-manager
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.eventManager.image.registry "repository" .Values.eventManager.image.repository "tag" (coalesce .Values.eventManager.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.eventManager.resources | indent 12 }}

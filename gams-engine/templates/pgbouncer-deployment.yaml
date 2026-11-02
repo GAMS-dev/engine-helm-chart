@@ -28,9 +28,11 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.pgBouncer.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-pgbouncer
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.pgBouncer.image.registry "repository" .Values.pgBouncer.image.repository "tag" .Values.pgBouncer.image.tag)) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.pgBouncer.resources | indent 12 }}

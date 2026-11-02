@@ -20,9 +20,11 @@ spec:
     spec:
       restartPolicy: OnFailure
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.mongodb.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "override" .Values.mongodb.podSecurityContext "context" $) | nindent 6 }}
       containers:
         - name: mongo-init-runner
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.mongodb.image.registry "repository" .Values.mongodb.image.repository "tag" .Values.mongodb.image.tag)) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           command: ["/bin/bash", "/scripts/setup.sh"]
           env:
             - name: GMS_RUNNER_MONGO_ADMIN_URI

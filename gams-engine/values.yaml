@@ -37,9 +37,26 @@ global:
   # -- Tolerations for StatefulSets (Databases)
   tolerationsSts: []
 
+  compatibility:
+    openshift:
+      # -- Drop runAsUser, runAsGroup and fsGroup from the security contexts on OpenShift so that the SCC assigns them (auto: if OpenShift is detected, force: e.g. for `helm template`, which cannot detect it, disabled: e.g. if the namespace uses the anyuid SCC)
+      adaptSecurityContext: auto
+
 image:
   # -- Default image tag for all components
   tag: ""
+
+# -- Pod securityContext of all pods, compliant with the "restricted" Pod Security Standard
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- securityContext of all containers, compliant with the "restricted" Pod Security Standard
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
 
 # -- Network Policy Configuration --
 
@@ -862,6 +879,13 @@ mongodb:
     # -- Image pull secrets
     pullSecrets: []
 
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+
   resources:
     # -- Resource requests
     requests:
@@ -945,6 +969,13 @@ postgresql:
     # -- Image pull secrets
     pullSecrets: []
 
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    fsGroupChangePolicy: OnRootMismatch
+
   # if externalDatabase.enabled: false > the postgres db pod is created by this chart
   externalDatabase:
     # -- Enable to use an external PostgreSQL
@@ -1013,6 +1044,13 @@ rabbitmq:
     tag: "4.2-management-alpine"
     # -- Image pull secrets
     pullSecrets: []
+
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 100
+    runAsGroup: 101
+    fsGroup: 101
+    fsGroupChangePolicy: OnRootMismatch
 
   # -- rabbitmq.conf content. If empty, the chart's built-in default is used
   rabbitmqConf: ""

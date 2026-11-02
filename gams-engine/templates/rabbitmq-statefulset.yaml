@@ -29,9 +29,11 @@ spec:
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.rabbitmq.image .Values.rabbitmq.initImage) "context" $) | indent 6}}
       terminationGracePeriodSeconds: 30
+      {{- include "gams-engine.podSecurityContext" (dict "override" .Values.rabbitmq.podSecurityContext "context" $) | nindent 6 }}
       initContainers:
         - name: init-queue-definition-data
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.rabbitmq.initImage.registry "repository" .Values.rabbitmq.initImage.repository "tag" .Values.rabbitmq.initImage.tag)) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           command: ["python3", "/tmp/generate_hashes.py"]
           volumeMounts:
             - name: queue-definition-data
@@ -102,6 +104,7 @@ spec:
       containers:
         - name: gamswebqueue
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.rabbitmq.image.registry "repository" .Values.rabbitmq.image.repository "tag" .Values.rabbitmq.image.tag)) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           resources:
 {{ toYaml .Values.rabbitmq.resources | indent 12 }}
           ports:

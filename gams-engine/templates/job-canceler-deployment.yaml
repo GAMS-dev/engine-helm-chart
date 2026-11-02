@@ -28,9 +28,11 @@ spec:
     {{- end }}
       serviceAccountName: {{ include "gams-engine.prefixname" . }}-canceler-account
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.jobCanceler.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: job-canceler
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobCanceler.image.registry "repository" .Values.jobCanceler.image.repository "tag" (coalesce .Values.jobCanceler.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.jobCanceler.resources | indent 12 }}
