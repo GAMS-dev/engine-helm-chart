@@ -32,6 +32,9 @@ spec:
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.mongoMigrate.image.registry "repository" .Values.mongoMigrate.image.repository "tag" (coalesce .Values.mongoMigrate.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
           {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
           {{- if .Values.mongodb.externalDatabase.enabled }}
             - name: MONGODB_URI
@@ -64,6 +67,9 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_MONGO_FORWARD_PROXY_PWD
+      volumes:
+        - name: tmp
+          emptyDir: {}
       restartPolicy: OnFailure
   backoffLimit: 8
 ---
@@ -101,6 +107,9 @@ spec:
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.postgresqlMigrate.image.registry "repository" .Values.postgresqlMigrate.image.repository "tag" (coalesce .Values.postgresqlMigrate.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
           {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
 {{- if .Values.postgresql.externalDatabase.enabled }}
             - name: POSTGRES_CONNECTION_STRING
@@ -136,6 +145,9 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_DATABASE_EVENT_MANAGER_PWD
+      volumes:
+        - name: tmp
+          emptyDir: {}
       restartPolicy: OnFailure
   backoffLimit: 8
 ---
@@ -173,6 +185,9 @@ spec:
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.rabbitmqMigrate.image.registry "repository" .Values.rabbitmqMigrate.image.repository "tag" (coalesce .Values.rabbitmqMigrate.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
           {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_RABBIT_MIGRATE_USER
               value: "migrate"
@@ -190,5 +205,8 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_RABBIT_EVENT_MANAGER_PWD
+      volumes:
+        - name: tmp
+          emptyDir: {}
       restartPolicy: OnFailure
   backoffLimit: 8

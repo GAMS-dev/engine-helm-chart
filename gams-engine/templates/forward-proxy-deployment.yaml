@@ -36,6 +36,9 @@ spec:
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.forwardProxy.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_MONGO_INITDB
               value: {{ include "gams-engine.mongo.databaseName" $ | quote }}
@@ -75,3 +78,6 @@ spec:
             {{- if .Values.forwardProxy.extraEnv }}
             {{- toYaml .Values.forwardProxy.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

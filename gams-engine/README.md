@@ -122,7 +122,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | config.maxPendingJobDurationSeconds | int | `120` | Max duration (seconds) a job can remain pending |
 | config.maxPendingJobs | int | `5` | Max pending jobs in the queue before new ones are held |
 | config.workerStartupDurationSeconds | int | `0` | Volume quota deduction per worker spawned |
-| containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}` | securityContext of all containers, compliant with the "restricted" Pod Security Standard |
+| containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | securityContext of all containers, compliant with the "restricted" Pod Security Standard |
 | dependencyChecker.affinity | object | `{}` | Affinity settings for pod assignment |
 | dependencyChecker.extraEnv | list | `[]` | Extra environment variables for dependencyChecker |
 | dependencyChecker.image.pullSecrets | list | `[]` | Image pull secrets |

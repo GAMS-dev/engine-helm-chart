@@ -43,6 +43,8 @@ spec:
               subPath: postgres
             - name: db-config-data
               mountPath: /docker-entrypoint-initdb.d/
+            - name: db-run
+              mountPath: /var/run/postgresql
           resources:
 {{ toYaml .Values.postgresql.resources | indent 12 }}
           env:
@@ -135,4 +137,6 @@ spec:
         - name: db-config-data
           configMap:
             name: {{ include "gams-engine.prefixname" . }}-database-config
+        - name: db-run
+          emptyDir: {}
 {{- end }}

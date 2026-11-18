@@ -36,6 +36,9 @@ spec:
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.pgBouncer.resources | indent 12 }}
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/pgbouncer
           env:
             - name: POSTGRESQL_USERNAME
               value: worker
@@ -70,3 +73,6 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_PGBOUNCER_USERLIST
+      volumes:
+        - name: conf
+          emptyDir: {}

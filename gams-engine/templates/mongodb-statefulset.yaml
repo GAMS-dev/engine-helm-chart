@@ -44,6 +44,8 @@ spec:
               mountPath: /data/db
             - name: mongo-config-data
               mountPath: /docker-entrypoint-initdb.d/
+            - name: mongo-tmp
+              mountPath: /tmp
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
               value: "mongo_broker"
@@ -147,4 +149,6 @@ spec:
             items:
               - key: setup.sh
                 path: setup.sh
+        - name: mongo-tmp
+          emptyDir: {}
 {{- end }}

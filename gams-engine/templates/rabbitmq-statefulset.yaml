@@ -113,6 +113,8 @@ spec:
             - containerPort: 15692
               name: metrics
           volumeMounts:
+            - name: queue-home
+              mountPath: /var/lib/rabbitmq
             - name: queue-data
               mountPath: /var/lib/rabbitmq/mnesia/
             - name: queue-definition-data-templated
@@ -170,6 +172,8 @@ spec:
               - key: definitions.json
                 path: definitions.json
         - name: queue-definition-data-templated
+          emptyDir: {}
+        - name: queue-home
           emptyDir: {}
         - name: queue-generate-hashes-code
           configMap:

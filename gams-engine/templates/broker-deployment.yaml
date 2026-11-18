@@ -57,6 +57,8 @@ spec:
           volumeMounts:
             - name: uwsgi-socket
               mountPath: /run/uwsgi
+            - name: broker-tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_SPWN_MAX_CPU
               value: "129"
@@ -154,6 +156,10 @@ spec:
           volumeMounts:
             - name: uwsgi-socket
               mountPath: /run/uwsgi
+            - name: nginx-tmp
+              mountPath: /tmp
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
           ports:
             - containerPort: 4000
           env:
@@ -177,4 +183,10 @@ spec:
               value: {{ .Values.broker.nginx.disableRequestLimit | quote }}
       volumes:
         - name: uwsgi-socket
+          emptyDir: {}
+        - name: broker-tmp
+          emptyDir: {}
+        - name: nginx-tmp
+          emptyDir: {}
+        - name: nginx-conf
           emptyDir: {}

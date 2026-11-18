@@ -52,6 +52,9 @@ spec:
             timeoutSeconds: 1
           resources:
 {{ toYaml .Values.broker.apiVersion2.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /home/broker/app/tmp
           env:
             - name: GMS_RUNNER_RABBIT_VHOST
               value: "worker_vhost"
@@ -138,4 +141,7 @@ spec:
             {{- if .Values.broker.apiVersion2.extraEnv }}
             {{- toYaml .Values.broker.apiVersion2.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
 {{- end }}

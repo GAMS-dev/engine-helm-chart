@@ -36,6 +36,9 @@ spec:
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.hypercubeAppender.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_RABBIT_HOST
               value: {{ include "gams-engine.prefixname" . }}-queue
@@ -69,3 +72,6 @@ spec:
             {{- if .Values.hypercubeAppender.extraEnv }}
             {{- toYaml .Values.hypercubeAppender.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

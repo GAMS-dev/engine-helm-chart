@@ -57,6 +57,7 @@ containerSecurityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop: ["ALL"]
+  readOnlyRootFilesystem: true
 
 # -- Network Policy Configuration --
 

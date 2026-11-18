@@ -37,6 +37,9 @@ spec:
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.jobSpawner.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_WORKER_DATABASE_SERVER
               value:  {{ include "gams-engine.prefixname" . }}-database-bouncer
@@ -140,3 +143,6 @@ spec:
             {{- if .Values.jobSpawner.extraEnv }}
             {{- toYaml .Values.jobSpawner.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
