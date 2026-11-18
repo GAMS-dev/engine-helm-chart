@@ -39,8 +39,6 @@ spec:
           env:
             - name: GMS_RUNNER_CLEANER_HEARTBEAT_SEC
               value: "{{ .Values.config.cleanerHeartbeatSeconds }}"
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
 {{- if .Values.broker.apiVersion2.enabled }}
             - name: GMS_RUNNER_CLEANER_MULTIPART_ENABLE
               value: "1"

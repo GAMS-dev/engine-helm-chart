@@ -37,8 +37,6 @@ spec:
           resources:
 {{ toYaml .Values.jobWatcher.resources | indent 12 }}
           env:
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_WTCH_DISABLE_X509_STRICT_VALIDATION
               value: {{ default "false" .Values.config.disable_x509_strict_validation_k8s_client | quote }}
 

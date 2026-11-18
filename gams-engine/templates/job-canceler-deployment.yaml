@@ -37,8 +37,6 @@ spec:
           resources:
 {{ toYaml .Values.jobCanceler.resources | indent 12 }}
           env:
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_RABBIT_HOST
               value:  {{ include "gams-engine.prefixname" . }}-queue
             - name: GMS_RUNNER_RABBIT_K8S_CANCEL_USER

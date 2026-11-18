@@ -42,8 +42,6 @@ spec:
               value:  {{ include "gams-engine.prefixname" . }}-database-bouncer
             - name: GMS_RUNNER_WORKER_DATABASE_PORT
               value: "6432"
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_SPWN_DISABLE_X509_STRICT_VALIDATION
               value: {{ default "false" .Values.config.disable_x509_strict_validation_k8s_client | quote }}
             - name: GMS_RUNNER_SPWN_WORKER_IMAGE

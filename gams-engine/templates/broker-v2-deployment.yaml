@@ -61,8 +61,6 @@ spec:
               value: "4200000"
             - name: MAX_DATA_SIZE
               value: {{ .Values.config.maxDataSize | quote }}
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_FORWARD_PROXY_PWD
               valueFrom:
                 secretKeyRef:

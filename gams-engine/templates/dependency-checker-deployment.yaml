@@ -37,8 +37,6 @@ spec:
           resources:
 {{ toYaml .Values.dependencyChecker.resources | indent 12 }}
           env:
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_RABBIT_HOST
               value: {{ include "gams-engine.prefixname" . }}-queue
             - name: GMS_RUNNER_RABBIT_DEPENDENCY_CHECK_USER
