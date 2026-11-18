@@ -77,37 +77,37 @@
     {
       "user": "worker",
       "vhost": "worker_vhost",
-      "configure": "^(gams_log_\\d+|gams_signal_\\w+|gams_log_\\d+_.+|gams_flush_\\d+)$",
-      "write": "^(gams_log_\\d+|log_exchange|gams_signal_\\w+|solve_complete_exchange|event_exchange|gams_log_\\d+_.+|gams_flush_\\d+)$",
-      "read": "^(solve|solve_pool_.+|log_exchange|flush_exchange|signal_exchange|gams_signal_\\w+|gams_flush_\\d+)$"
+      "configure": "gams_log_\\d+|gams_signal_\\w+|gams_log_\\d+_.+|gams_flush_\\d+",
+      "write": "gams_log_\\d+|log_exchange|gams_signal_\\w+|solve_complete_exchange|event_exchange|gams_log_\\d+_.+|gams_flush_\\d+",
+      "read": "solve|solve_pool_.+|log_exchange|flush_exchange|signal_exchange|gams_signal_\\w+|gams_flush_\\d+"
     },
     {
       "user": "broker",
       "vhost": "worker_vhost",
-      "configure": "^(gams_log_\\d+|gams_log_\\d+_.+|gams_flush_\\d+|solve_pool_.+|solve)$",
-      "write": "^(solve_exchange|signal_exchange|flush_exchange|unpack_exchange|solve_complete_exchange|event_exchange|solve_pool_.+|solve)$",
-      "read": "^(solve_exchange|gams_log_\\d+|gams_log_\\d+_.+|solve)$"
+      "configure": "gams_log_\\d+|gams_flush_\\d+|solve_pool_.+|solve",
+      "write": "solve_exchange|signal_exchange|flush_exchange|unpack_exchange|solve_complete_exchange|event_exchange|solve_pool_.+|solve",
+      "read": "solve_exchange|gams_log_\\d+|solve"
     },
     {
       "user": "hypercube_appender",
       "vhost": "worker_vhost",
       "configure": "^$",
       "write": "^event_exchange$",
-      "read": "^hypercube_append_queue$"
+      "read": "hypercube_append_queue"
     },
     {
       "user": "cleaner",
       "vhost": "worker_vhost",
-      "configure": "^(gams_signal_\\d+|gams_flush_\\d+|gams_log_\\d+|gams_log_\\d+_.+|solve_pool_.+)$",
-      "write": "^(solve_complete_exchange|event_exchange)$",
-      "read": "^(after_job_cleanup_queue|solve_pool_.+)$"
+      "configure": "gams_signal_\\d+|gams_flush_\\d+|gams_log_\\d+|gams_log_\\d+_.+|solve_pool_.+",
+      "write": "^solve_complete_exchange|event_exchange$",
+      "read": "^after_job_cleanup_queue|solve_pool_.+$"
     },
     {
       "user": "hypercube_unpacker",
       "vhost": "worker_vhost",
       "configure": "^$",
-      "write": "^(solve_exchange|event_exchange)$",
-      "read": "^hypercube_unpack_queue$"
+      "write": "^solve_exchange|event_exchange$",
+      "read": "hypercube_unpack_queue"
     },
     {
       "user": "migrate",
@@ -120,14 +120,14 @@
       "user": "job_spawner",
       "vhost": "worker_vhost",
       "configure": "^$",
-      "write": "^(solve_complete_exchange|event_exchange|solve_exchange)$",
+      "write": "^solve_complete_exchange|event_exchange|solve_exchange$",
       "read": "^solve$"
     },
     {
       "user": "dep_check",
       "vhost": "worker_vhost",
       "configure": "^$",
-      "write": "^(solve_exchange|unpack_exchange|solve_complete_exchange|event_exchange)$",
+      "write": "^solve_exchange|unpack_exchange|solve_complete_exchange|event_exchange$",
       "read": "^dependency_check_queue$"
     },
     {
@@ -141,14 +141,14 @@
       "user": "k8s_job_canceler",
       "vhost": "worker_vhost",
       "configure": "^k8s_cancel_queue$",
-      "write": "^(k8s_cancel_queue|solve_complete_exchange|event_exchange)$",
-      "read": "^(signal_exchange|k8s_cancel_queue)$"
+      "write": "^k8s_cancel_queue|solve_complete_exchange|event_exchange$",
+      "read": "^signal_exchange|k8s_cancel_queue$"
     },
     {
       "user": "k8s_job_watcher",
       "vhost": "worker_vhost",
       "configure": "^$",
-      "write": "^(signal_exchange|event_exchange)$",
+      "write": "^signal_exchange|event_exchange$",
       "read": "^$"
     }
   ],
