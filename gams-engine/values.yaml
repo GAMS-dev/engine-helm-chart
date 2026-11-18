@@ -817,11 +817,11 @@ pgBouncer:
 
   image:
     # -- Image registry
-    registry: docker.io
+    registry: docker.io/gams
     # -- Image repository
-    repository: bitnamilegacy/pgbouncer
+    repository: engine-pgbouncer
     # -- Image tag
-    tag: "1.24.1"
+    tag: ""
     # -- Image pull secrets
     pullSecrets: []
 

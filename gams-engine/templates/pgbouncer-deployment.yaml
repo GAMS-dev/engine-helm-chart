@@ -31,7 +31,7 @@ spec:
       {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-pgbouncer
-          image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.pgBouncer.image.registry "repository" .Values.pgBouncer.image.repository "tag" .Values.pgBouncer.image.tag)) }}
+          image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.pgBouncer.image.registry "repository" .Values.pgBouncer.image.repository "tag" (coalesce .Values.pgBouncer.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
           {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:

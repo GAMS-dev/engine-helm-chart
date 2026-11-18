@@ -254,9 +254,9 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | mongodb.resources.requests | object | `{"cpu":"500m","memory":"5Gi"}` | Resource requests |
 | pgBouncer.affinity | object | `{}` | Affinity settings for pod assignment |
 | pgBouncer.image.pullSecrets | list | `[]` | Image pull secrets |
-| pgBouncer.image.registry | string | `"docker.io"` | Image registry |
-| pgBouncer.image.repository | string | `"bitnamilegacy/pgbouncer"` | Image repository |
-| pgBouncer.image.tag | string | `"1.24.1"` | Image tag |
+| pgBouncer.image.registry | string | `"docker.io/gams"` | Image registry |
+| pgBouncer.image.repository | string | `"engine-pgbouncer"` | Image repository |
+| pgBouncer.image.tag | string | `""` | Image tag |
 | pgBouncer.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | pgBouncer.resources.limits | object | `{"memory":"300Mi"}` | Resource limits |
 | pgBouncer.resources.requests | object | `{"cpu":"100m","memory":"200Mi"}` | Resource requests |
