@@ -56,7 +56,7 @@ spec:
 {{ toYaml .Values.broker.uwsgi.resources | indent 12 }}
           volumeMounts:
             - name: uwsgi-socket
-              mountPath: /tmp
+              mountPath: /run/uwsgi
           env:
             - name: GMS_RUNNER_SPWN_MAX_CPU
               value: "129"
@@ -86,7 +86,7 @@ spec:
             - name: UWSGI_MOUNT_LOCATION
               value: "{{ $mountApiUrl }}"
             - name: UWSGI_SOCKET
-              value: "/tmp/uwsgi.sock"
+              value: "/run/uwsgi/uwsgi.sock"
             - name: GMS_RUNNER_DATABASE_SERVER
               value: {{ include "gams-engine.prefixname" . }}-database-bouncer
             - name: GMS_RUNNER_DATABASE_PORT
@@ -155,7 +155,7 @@ spec:
 {{ toYaml .Values.broker.nginx.resources | indent 12 }}
           volumeMounts:
             - name: uwsgi-socket
-              mountPath: /tmp
+              mountPath: /run/uwsgi
           ports:
             - containerPort: 4000
           env:
@@ -164,7 +164,7 @@ spec:
             - name: mount_api_url
               value: {{ $mountApiUrl | quote }}
             - name: uwsgi_pass_url
-              value: unix:///tmp/uwsgi.sock
+              value: unix:///run/uwsgi/uwsgi.sock
             - name: root_url
               value: {{ $rootUrl | quote }}
             - name: ENGINE_URL
