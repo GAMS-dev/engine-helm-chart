@@ -34,6 +34,9 @@ spec:
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.forwardProxy.image.registry "repository" .Values.forwardProxy.image.repository "tag" (coalesce .Values.forwardProxy.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
           {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
+          readinessProbe:
+            tcpSocket:
+              port: 8000
           resources:
 {{ toYaml .Values.forwardProxy.resources | indent 12 }}
           volumeMounts:
