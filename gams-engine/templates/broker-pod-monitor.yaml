@@ -14,7 +14,7 @@ spec:
         key: PROMETHEUS_AUTH_USERNAME
         name: {{ include "gams-engine.prefixname" . }}-secret
     path: api/metrics
-    portNumber: 80
+    portNumber: 4000
   selector:
     matchLabels:
       app: {{ include "gams-engine.prefixname" . }}-broker

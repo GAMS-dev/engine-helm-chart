@@ -28,15 +28,15 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.dependencyChecker.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-dependency-checker
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.dependencyChecker.image.registry "repository" .Values.dependencyChecker.image.repository "tag" (coalesce .Values.dependencyChecker.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.dependencyChecker.resources | indent 12 }}
           env:
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_RABBIT_HOST
               value: {{ include "gams-engine.prefixname" . }}-queue
             - name: GMS_RUNNER_RABBIT_DEPENDENCY_CHECK_USER

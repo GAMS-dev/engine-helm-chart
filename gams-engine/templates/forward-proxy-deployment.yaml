@@ -28,12 +28,20 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.forwardProxy.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-forward-proxy
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.forwardProxy.image.registry "repository" .Values.forwardProxy.image.repository "tag" (coalesce .Values.forwardProxy.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
+          readinessProbe:
+            tcpSocket:
+              port: 8000
           resources:
 {{ toYaml .Values.forwardProxy.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_MONGO_INITDB
               value: {{ include "gams-engine.mongo.databaseName" $ | quote }}
@@ -54,8 +62,6 @@ spec:
             - name: GMS_RUNNER_MONGO_HOST
               value: {{ include "gams-engine.prefixname" . }}-mongo
 {{- end }}
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_FORWARD_PROXY_PWD
               valueFrom:
                 secretKeyRef:
@@ -75,3 +81,6 @@ spec:
             {{- if .Values.forwardProxy.extraEnv }}
             {{- toYaml .Values.forwardProxy.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

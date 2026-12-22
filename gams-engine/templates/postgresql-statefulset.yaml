@@ -30,9 +30,11 @@ spec:
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.postgresql.image) "context" $) | indent 6}}
       terminationGracePeriodSeconds: 30
+      {{- include "gams-engine.podSecurityContext" (dict "override" .Values.postgresql.podSecurityContext "context" $) | nindent 6 }}
       containers:
         - name: engine-db
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.postgresql.image.registry "repository" .Values.postgresql.image.repository "tag" .Values.postgresql.image.tag)) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           ports:
             - containerPort: 5432
           volumeMounts:
@@ -41,6 +43,8 @@ spec:
               subPath: postgres
             - name: db-config-data
               mountPath: /docker-entrypoint-initdb.d/
+            - name: db-run
+              mountPath: /var/run/postgresql
           resources:
 {{ toYaml .Values.postgresql.resources | indent 12 }}
           env:
@@ -133,4 +137,6 @@ spec:
         - name: db-config-data
           configMap:
             name: {{ include "gams-engine.prefixname" . }}-database-config
+        - name: db-run
+          emptyDir: {}
 {{- end }}

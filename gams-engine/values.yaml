@@ -37,9 +37,27 @@ global:
   # -- Tolerations for StatefulSets (Databases)
   tolerationsSts: []
 
+  compatibility:
+    openshift:
+      # -- Drop runAsUser, runAsGroup and fsGroup from the security contexts on OpenShift so that the SCC assigns them (auto: if OpenShift is detected, force: e.g. for `helm template`, which cannot detect it, disabled: e.g. if the namespace uses the anyuid SCC)
+      adaptSecurityContext: auto
+
 image:
   # -- Default image tag for all components
   tag: ""
+
+# -- Pod securityContext of all pods, compliant with the "restricted" Pod Security Standard
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- securityContext of all containers, compliant with the "restricted" Pod Security Standard
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  readOnlyRootFilesystem: true
 
 # -- Network Policy Configuration --
 
@@ -280,12 +298,12 @@ broker:
   networkPolicy:
     # Incoming traffic to broker
     # Set to [] to disable default access to broker (restrictive mode)
-    # Currently containerPort is 80
+    # Currently containerPort is 4000
 
     # -- Ingress rules for the Broker
     ingress:
       - ports:
-        - port: 80 # should be always 80 for broker
+        - port: 4000 # should be always 4000 for broker
           protocol: TCP
 
     # -- Extra ingress rules
@@ -301,7 +319,7 @@ broker:
     #        matchLabels:
     #          app.kubernetes.io/name: prometheus # prometheus stack pod labels
     #    ports:
-    #    - port: 80 # should be always 80 for broker
+    #    - port: 4000 # should be always 4000 for broker
     #      protocol: TCP
 
     # -- Extra egress rules
@@ -318,7 +336,7 @@ broker:
     # The port that the service will expose
 
     # -- Service Port
-    port: 80
+    port: 4000
 
     # The NodePort to assign (only used if type is "NodePort")
     # nodePort: ""
@@ -395,7 +413,7 @@ broker:
       # The port that the service will expose
 
       # -- Service Port
-      port: 80
+      port: 5000
 
       # The NodePort to assign (only used if type is "NodePort")
       # nodePort: ""
@@ -692,14 +710,26 @@ jobSpawner:
   # -- Affinity settings for pod assignment
   affinity: {}
 
+  # -- The worker pod's main container - supervisor.
   workerImage:
     # -- Worker Image registry
     registry: docker.io/gams
     # -- Worker Image repository
-    repository: engine-worker
+    repository: engine-worker-main
     # -- Worker Image tag
     tag: ""
     # -- Worker Image pull secrets
+    pullSecrets: []
+
+  # -- The worker pod's sidecar container - where a job actually runs.
+  workerImageSidecar:
+    # -- Worker sidecar image registry
+    registry: docker.io/gams
+    # -- Worker sidecar image repository
+    repository: engine-worker-sidecar
+    # -- Worker sidecar image tag
+    tag: ""
+    # -- Worker sidecar image pull secrets
     pullSecrets: []
 
   image:
@@ -788,11 +818,11 @@ pgBouncer:
 
   image:
     # -- Image registry
-    registry: docker.io
+    registry: docker.io/gams
     # -- Image repository
-    repository: bitnamilegacy/pgbouncer
+    repository: engine-pgbouncer
     # -- Image tag
-    tag: "1.24.1"
+    tag: ""
     # -- Image pull secrets
     pullSecrets: []
 
@@ -849,6 +879,13 @@ mongodb:
     tag: "8.2-noble"
     # -- Image pull secrets
     pullSecrets: []
+
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
 
   resources:
     # -- Resource requests
@@ -933,6 +970,13 @@ postgresql:
     # -- Image pull secrets
     pullSecrets: []
 
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    fsGroupChangePolicy: OnRootMismatch
+
   # if externalDatabase.enabled: false > the postgres db pod is created by this chart
   externalDatabase:
     # -- Enable to use an external PostgreSQL
@@ -1001,6 +1045,13 @@ rabbitmq:
     tag: "4.2-management-alpine"
     # -- Image pull secrets
     pullSecrets: []
+
+  # -- Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible
+  podSecurityContext:
+    runAsUser: 100
+    runAsGroup: 101
+    fsGroup: 101
+    fsGroupChangePolicy: OnRootMismatch
 
   # -- rabbitmq.conf content. If empty, the chart's built-in default is used
   rabbitmqConf: ""

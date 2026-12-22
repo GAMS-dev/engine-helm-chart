@@ -4,7 +4,7 @@ Official Helm chart for GAMS Engine. A scalable job and user management system f
 
 ## `chart.version`
 
-0.23.0
+0.25.0
 
 ## `chart.type`
 
@@ -12,7 +12,7 @@ application
 
 ## `chart.appVersion`
 
-26.11.17
+26.12.22
 
 ## `chart.kubeVersion`
 
@@ -77,7 +77,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.apiVersion2.resources.limits | object | `{"memory":"1000Mi"}` | Resource limits |
 | broker.apiVersion2.resources.requests | object | `{"cpu":"600m","memory":"1000Mi"}` | Resource requests |
 | broker.apiVersion2.service.annotations | object | `{}` |  |
-| broker.apiVersion2.service.port | int | `80` | Service Port |
+| broker.apiVersion2.service.port | int | `5000` | Service Port |
 | broker.apiVersion2.service.type | string | `"ClusterIP"` | Service Type (ClusterIP, NodePort, LoadBalancer) |
 | broker.extraEnv | list | `[]` | Extra environment variables for broker |
 | broker.maxReplicas | int | `10` | Max replicas for Broker HPA |
@@ -86,7 +86,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.monitoring.podMonitorEnabled | bool | `false` | Create a Prometheus Operator PodMonitor |
 | broker.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | broker.networkPolicy.extraIngress | list | `[]` | Extra ingress rules |
-| broker.networkPolicy.ingress | list | `[{"ports":[{"port":80,"protocol":"TCP"}]}]` | Ingress rules for the Broker |
+| broker.networkPolicy.ingress | list | `[{"ports":[{"port":4000,"protocol":"TCP"}]}]` | Ingress rules for the Broker |
 | broker.nginx.disableRequestLimit | bool | `false` | Disable nginx request rate limiting (5r/s, burst 20) on the Broker |
 | broker.nginx.image.pullSecrets | list | `[]` | Image pull secrets |
 | broker.nginx.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -95,7 +95,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | broker.nginx.resources.limits | object | `{"memory":"200Mi"}` | Resource limits |
 | broker.nginx.resources.requests | object | `{"cpu":"100m","memory":"100Mi"}` | Resource requests |
 | broker.service.annotations | object | `{}` |  |
-| broker.service.port | int | `80` | Service Port |
+| broker.service.port | int | `4000` | Service Port |
 | broker.service.type | string | `"ClusterIP"` | Service Type (ClusterIP, NodePort, LoadBalancer) |
 | broker.uwsgi.image.pullSecrets | list | `[]` | Image pull secrets |
 | broker.uwsgi.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -122,6 +122,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | config.maxPendingJobDurationSeconds | int | `120` | Max duration (seconds) a job can remain pending |
 | config.maxPendingJobs | int | `5` | Max pending jobs in the queue before new ones are held |
 | config.workerStartupDurationSeconds | int | `0` | Volume quota deduction per worker spawned |
+| containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | securityContext of all containers, compliant with the "restricted" Pod Security Standard |
 | dependencyChecker.affinity | object | `{}` | Affinity settings for pod assignment |
 | dependencyChecker.extraEnv | list | `[]` | Extra environment variables for dependencyChecker |
 | dependencyChecker.image.pullSecrets | list | `[]` | Image pull secrets |
@@ -158,7 +159,8 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | gams-license-server.licenseServer.networkPolicy.extraEgress | list | `[{"ports":[{"port":5432,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"app.kubernetes.io/name":"gams-engine"}}}]}]` | Lets the license server and its migration Job reach Engine's PostgreSQL. With an external Engine database, replace it with a rule for that database. |
 | gams-license-server.licenseServer.replicaCount | int | `1` |  |
 | gamsLicenseServer.enabled | bool | `false` | Enable to install the bundled GAMS License Server |
-| global | object | `{"dnsNamespace":"kube-system","imagePullSecrets":[],"imageRegistry":"","nodeSelector":{},"nodeSelectorSts":{},"tolerations":[],"tolerationsSts":[],"useNetworkPolicies":true}` | --------------------------------------------------------------- |
+| global | object | `{"compatibility":{"openshift":{"adaptSecurityContext":"auto"}},"dnsNamespace":"kube-system","imagePullSecrets":[],"imageRegistry":"","nodeSelector":{},"nodeSelectorSts":{},"tolerations":[],"tolerationsSts":[],"useNetworkPolicies":true}` | --------------------------------------------------------------- |
+| global.compatibility.openshift.adaptSecurityContext | string | `"auto"` | Drop runAsUser, runAsGroup and fsGroup from the security contexts on OpenShift so that the SCC assigns them (auto: if OpenShift is detected, force: e.g. for `helm template`, which cannot detect it, disabled: e.g. if the namespace uses the anyuid SCC) |
 | global.dnsNamespace | string | `"kube-system"` | Namespace of the cluster DNS pods (k8s-app: kube-dns), used in NetworkPolicy DNS egress rules |
 | global.imagePullSecrets | list | `[]` | List of image pull secrets |
 | global.imageRegistry | string | `""` | Global Docker image registry |
@@ -210,10 +212,16 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | jobSpawner.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | jobSpawner.resources.limits | object | `{"memory":"500Mi"}` | Resource limits |
 | jobSpawner.resources.requests | object | `{"cpu":"100m","memory":"500Mi"}` | Resource requests |
+| jobSpawner.workerImage | object | `{"pullSecrets":[],"registry":"docker.io/gams","repository":"engine-worker-main","tag":""}` | The worker pod's main container - supervisor. |
 | jobSpawner.workerImage.pullSecrets | list | `[]` | Worker Image pull secrets |
 | jobSpawner.workerImage.registry | string | `"docker.io/gams"` | Worker Image registry |
-| jobSpawner.workerImage.repository | string | `"engine-worker"` | Worker Image repository |
+| jobSpawner.workerImage.repository | string | `"engine-worker-main"` | Worker Image repository |
 | jobSpawner.workerImage.tag | string | `""` | Worker Image tag |
+| jobSpawner.workerImageSidecar | object | `{"pullSecrets":[],"registry":"docker.io/gams","repository":"engine-worker-sidecar","tag":""}` | The worker pod's sidecar container - where a job actually runs. |
+| jobSpawner.workerImageSidecar.pullSecrets | list | `[]` | Worker sidecar image pull secrets |
+| jobSpawner.workerImageSidecar.registry | string | `"docker.io/gams"` | Worker sidecar image registry |
+| jobSpawner.workerImageSidecar.repository | string | `"engine-worker-sidecar"` | Worker sidecar image repository |
+| jobSpawner.workerImageSidecar.tag | string | `""` | Worker sidecar image tag |
 | jobSpawner.workerNetworkPolicy.extraEgress | list | `[]` | Extra egress rules for workers |
 | jobWatcher.affinity | object | `{}` | Affinity settings for pod assignment |
 | jobWatcher.extraEnv | list | `[]` | Extra environment variables for jobWatcher |
@@ -241,16 +249,18 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | mongodb.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | mongodb.persistence.size | string | `"8Gi"` | Size of the persistent volume |
 | mongodb.persistence.storageClassName | string | `""` | Storage Class to use |
+| mongodb.podSecurityContext | object | `{"fsGroup":999,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":999,"runAsUser":999}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | mongodb.resources.limits | object | `{"memory":"6Gi"}` | Resource limits |
 | mongodb.resources.requests | object | `{"cpu":"500m","memory":"5Gi"}` | Resource requests |
 | pgBouncer.affinity | object | `{}` | Affinity settings for pod assignment |
 | pgBouncer.image.pullSecrets | list | `[]` | Image pull secrets |
-| pgBouncer.image.registry | string | `"docker.io"` | Image registry |
-| pgBouncer.image.repository | string | `"bitnamilegacy/pgbouncer"` | Image repository |
-| pgBouncer.image.tag | string | `"1.24.1"` | Image tag |
+| pgBouncer.image.registry | string | `"docker.io/gams"` | Image registry |
+| pgBouncer.image.repository | string | `"engine-pgbouncer"` | Image repository |
+| pgBouncer.image.tag | string | `""` | Image tag |
 | pgBouncer.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | pgBouncer.resources.limits | object | `{"memory":"300Mi"}` | Resource limits |
 | pgBouncer.resources.requests | object | `{"cpu":"100m","memory":"200Mi"}` | Resource requests |
+| podSecurityContext | object | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod securityContext of all pods, compliant with the "restricted" Pod Security Standard |
 | postgresql.affinity | object | `{}` | Affinity settings for pod assignment |
 | postgresql.database | string | `"gams_engine"` | The default database name. Only used if the chart-managed internal PostgreSQL database is used (if postgresql.externalDatabase.enabled: false). |
 | postgresql.databaseUser | string | `"gams_engine"` | The default database user. Only used if the chart-managed internal PostgreSQL database is used (if postgresql.externalDatabase.enabled: false). |
@@ -265,6 +275,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | postgresql.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | postgresql.persistence.size | string | `"4Gi"` | Size of the persistent volume |
 | postgresql.persistence.storageClassName | string | `""` | Storage Class to use |
+| postgresql.podSecurityContext | object | `{"fsGroup":70,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":70,"runAsUser":70}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | postgresql.resources.limits | object | `{"memory":"3Gi"}` | Resource limits |
 | postgresql.resources.requests | object | `{"cpu":"500m","memory":"2Gi"}` | Resource requests |
 | postgresqlMigrate.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -285,6 +296,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | rabbitmq.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | rabbitmq.persistence.size | string | `"4Gi"` | Size of the persistent volume |
 | rabbitmq.persistence.storageClassName | string | `""` | Storage Class to use |
+| rabbitmq.podSecurityContext | object | `{"fsGroup":101,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":101,"runAsUser":100}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | rabbitmq.rabbitmqConf | string | `""` | rabbitmq.conf content. If empty, the chart's built-in default is used |
 | rabbitmq.resources.limits | object | `{"memory":"6Gi"}` | Resource limits |
 | rabbitmq.resources.requests | object | `{"cpu":"500m","memory":"5Gi"}` | Resource requests |

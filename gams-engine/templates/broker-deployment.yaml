@@ -30,9 +30,11 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.broker.uwsgi.image .Values.broker.nginx.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: broker
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.broker.uwsgi.image.registry "repository" .Values.broker.uwsgi.image.repository "tag" (coalesce .Values.broker.uwsgi.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           lifecycle:
             preStop:
@@ -44,7 +46,7 @@ spec:
             failureThreshold: 3
             httpGet:
               path: /api/version
-              port: 80
+              port: 4000
               scheme: HTTP
             initialDelaySeconds: 10
             periodSeconds: 10
@@ -54,14 +56,14 @@ spec:
 {{ toYaml .Values.broker.uwsgi.resources | indent 12 }}
           volumeMounts:
             - name: uwsgi-socket
+              mountPath: /run/uwsgi
+            - name: broker-tmp
               mountPath: /tmp
           env:
             - name: GMS_RUNNER_SPWN_MAX_CPU
               value: "129"
             - name: GMS_RUNNER_SPWN_MAX_RAM_MiB
               value: "4200000"
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_FORWARD_PROXY_PWD
               valueFrom:
                 secretKeyRef:
@@ -84,7 +86,7 @@ spec:
             - name: UWSGI_MOUNT_LOCATION
               value: "{{ $mountApiUrl }}"
             - name: UWSGI_SOCKET
-              value: "/tmp/uwsgi.sock"
+              value: "/run/uwsgi/uwsgi.sock"
             - name: GMS_RUNNER_DATABASE_SERVER
               value: {{ include "gams-engine.prefixname" . }}-database-bouncer
             - name: GMS_RUNNER_DATABASE_PORT
@@ -147,25 +149,32 @@ spec:
             {{- end }}
         - name: nginx
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.broker.nginx.image.registry "repository" .Values.broker.nginx.image.repository "tag" (coalesce .Values.broker.nginx.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.broker.nginx.resources | indent 12 }}
           volumeMounts:
             - name: uwsgi-socket
+              mountPath: /run/uwsgi
+            - name: nginx-tmp
               mountPath: /tmp
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
           ports:
-            - containerPort: 80
+            - containerPort: 4000
           env:
             - name: mount_url
               value: "/"
             - name: mount_api_url
               value: {{ $mountApiUrl | quote }}
             - name: uwsgi_pass_url
-              value: unix:///tmp/uwsgi.sock
+              value: unix:///run/uwsgi/uwsgi.sock
             - name: root_url
               value: {{ $rootUrl | quote }}
             - name: ENGINE_URL
               value: {{ $mountApiUrl | quote }}
+            - name: ENGINE_HTTP_PORT
+              value: "4000"
             - name: BASE_URL
               value: "/"
             - name: NGINX_ENVSUBST_TEMPLATE_SUFFIX
@@ -174,4 +183,10 @@ spec:
               value: {{ .Values.broker.nginx.disableRequestLimit | quote }}
       volumes:
         - name: uwsgi-socket
+          emptyDir: {}
+        - name: broker-tmp
+          emptyDir: {}
+        - name: nginx-tmp
+          emptyDir: {}
+        - name: nginx-conf
           emptyDir: {}

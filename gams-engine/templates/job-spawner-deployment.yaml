@@ -29,25 +29,32 @@ spec:
     {{- end }}
       serviceAccountName: {{ include "gams-engine.prefixname" . }}-job-spawner-account
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.jobSpawner.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-job-spawner
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.image.registry "repository" .Values.jobSpawner.image.repository "tag" (coalesce .Values.jobSpawner.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.jobSpawner.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_WORKER_DATABASE_SERVER
               value:  {{ include "gams-engine.prefixname" . }}-database-bouncer
             - name: GMS_RUNNER_WORKER_DATABASE_PORT
               value: "6432"
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_SPWN_DISABLE_X509_STRICT_VALIDATION
               value: {{ default "false" .Values.config.disable_x509_strict_validation_k8s_client | quote }}
             - name: GMS_RUNNER_SPWN_WORKER_IMAGE
               value: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.workerImage.registry "repository" .Values.jobSpawner.workerImage.repository "tag" (coalesce .Values.jobSpawner.workerImage.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
             - name: GMS_RUNNER_SPWN_WORKER_IMAGE_PULL_SECRETS
               value: '{{ coalesce (join "," .Values.jobSpawner.workerImage.pullSecrets) (join "," .Values.global.imagePullSecrets) }}'
+            - name: GMS_RUNNER_SPWN_WORKER_IMAGE_SIDECAR
+              value: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.workerImageSidecar.registry "repository" .Values.jobSpawner.workerImageSidecar.repository "tag" (coalesce .Values.jobSpawner.workerImageSidecar.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+            - name: GMS_RUNNER_SPWN_WORKER_IMAGE_SIDECAR_PULL_SECRETS
+              value: '{{ coalesce (join "," .Values.jobSpawner.workerImageSidecar.pullSecrets) (join "," .Values.global.imagePullSecrets) }}'
             - name: GMS_RUNNER_RABBIT_HOST
               value:  {{ include "gams-engine.prefixname" . }}-queue
             - name: GMS_RUNNER_SPWN_WORKER_QUEUE_HOST
@@ -77,7 +84,7 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_MONGO_SPAWNER_URI
-            - name: GMS_RUNNER_WORKER_MONGO_CONNECTION_URI
+            - name: GMS_RUNNER_SPWN_WORKER_MONGO_CONNECTION_URI
               value: GMS_RUNNER_MONGO_WORKER_URI
 {{- else }}
             - name: GMS_RUNNER_MONGO_SPWN_USER
@@ -136,3 +143,6 @@ spec:
             {{- if .Values.jobSpawner.extraEnv }}
             {{- toYaml .Values.jobSpawner.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

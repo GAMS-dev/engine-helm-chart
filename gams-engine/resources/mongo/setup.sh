@@ -49,6 +49,13 @@ db.createRole({
         collection: "job_labels",
       },
       actions: ["find", "update"],
+    },
+    {
+      resource: {
+        db: "${MONGO_DATABASE}",
+        collection: "instance_info",
+      },
+      actions: ["find", "update"],
     }
   ],
 });
@@ -77,7 +84,7 @@ db.createRole({
         db: "${MONGO_DATABASE}",
         collection: "instance_info",
       },
-      actions: ["find"],
+      actions: ["find", "update"],
     },
     {
       resource: {
@@ -295,12 +302,25 @@ db.fs.files.createIndex(
   { "metadata.app_user_id": 1, "metadata.type": 1 },
   { name: "disk_quota_usage_index" }
 );
+db.fs.files.createIndex(
+  { "metadata.upload_id": 1 },
+  {
+    name: "files_upload_id",
+    partialFilterExpression: { "metadata.upload_id": { \$exists: true } }
+  }
+);
 
 db.secrets.drop();
 db.secrets.createIndex({ type: 1 }, { unique: true });
 
 db.job_labels.drop()
 db.job_labels.createIndex({ submission_id: 1 });
+
+db.hypercubes.createIndex({ "base_definition.status": 1 }, { name: "hypercubes_status_index" });
+db.hypercube_jobs.createIndex(
+  { hypercube_id: 1, job_number: 1 },
+  { name: "hypercube_jobs_hypercube_index" }
+);
 
 db.createUser({
   user: "mongo_broker",
@@ -349,7 +369,7 @@ db.createUser({
 db.schema_migrations.drop();
 db.schema_migrations.insertOne({
   dirty: false,
-  version: 13,
+  version: 17,
 });
 
 
