@@ -28,9 +28,11 @@ spec:
     {{- end }}
       automountServiceAccountToken: false
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.broker.apiVersion2.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: brokerv2
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.broker.apiVersion2.image.registry "repository" .Values.broker.apiVersion2.image.repository "tag" (coalesce .Values.broker.apiVersion2.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           lifecycle:
             preStop:
@@ -50,6 +52,9 @@ spec:
             timeoutSeconds: 1
           resources:
 {{ toYaml .Values.broker.apiVersion2.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /home/broker/app/tmp
           env:
             - name: GMS_RUNNER_RABBIT_VHOST
               value: "worker_vhost"
@@ -59,8 +64,6 @@ spec:
               value: "4200000"
             - name: MAX_DATA_SIZE
               value: {{ .Values.config.maxDataSize | quote }}
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_FORWARD_PROXY_PWD
               valueFrom:
                 secretKeyRef:
@@ -138,4 +141,7 @@ spec:
             {{- if .Values.broker.apiVersion2.extraEnv }}
             {{- toYaml .Values.broker.apiVersion2.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
 {{- end }}

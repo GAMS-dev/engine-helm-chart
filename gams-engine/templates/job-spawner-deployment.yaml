@@ -29,19 +29,22 @@ spec:
     {{- end }}
       serviceAccountName: {{ include "gams-engine.prefixname" . }}-job-spawner-account
 {{ include "common.images.renderPullSecrets" ( dict "images" (list .Values.jobSpawner.image) "context" $) | indent 6}}
+      {{- include "gams-engine.podSecurityContext" (dict "context" $) | nindent 6 }}
       containers:
         - name: engine-job-spawner
           image: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.image.registry "repository" .Values.jobSpawner.image.repository "tag" (coalesce .Values.jobSpawner.image.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+          {{- include "gams-engine.containerSecurityContext" $ | nindent 10 }}
           imagePullPolicy: Always
           resources:
 {{ toYaml .Values.jobSpawner.resources | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           env:
             - name: GMS_RUNNER_WORKER_DATABASE_SERVER
               value:  {{ include "gams-engine.prefixname" . }}-database-bouncer
             - name: GMS_RUNNER_WORKER_DATABASE_PORT
               value: "6432"
-            - name: GMS_RUNNER_LOG_SHOW_MSEC
-              value: "true"
             - name: GMS_RUNNER_SPWN_DISABLE_X509_STRICT_VALIDATION
               value: {{ default "false" .Values.config.disable_x509_strict_validation_k8s_client | quote }}
             - name: GMS_RUNNER_SPWN_WORKER_IMAGE
@@ -140,3 +143,6 @@ spec:
             {{- if .Values.jobSpawner.extraEnv }}
             {{- toYaml .Values.jobSpawner.extraEnv | nindent 12 }}
             {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}

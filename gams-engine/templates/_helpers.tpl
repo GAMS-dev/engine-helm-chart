@@ -76,6 +76,19 @@ Create the name of the service account to use
 {{- end }}
 {{- end }}
 
+{{/*
+Pod securityContext: the global podSecurityContext merged with an optional override
+Usage: {{ include "gams-engine.podSecurityContext" (dict "override" .Values.mongodb.podSecurityContext "context" $) }}
+*/}}
+{{- define "gams-engine.podSecurityContext" -}}
+{{- $secContext := mustMergeOverwrite (deepCopy (.context.Values.podSecurityContext | default dict)) (.override | default dict) -}}
+securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" $secContext "context" .context) | nindent 2 }}
+{{- end }}
+
+{{- define "gams-engine.containerSecurityContext" -}}
+securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.containerSecurityContext "context" .) | nindent 2 }}
+{{- end }}
+
 {{/* Hosts of a connection string, e.g. "h1:27017,h2:27017". */}}
 {{- define "gams-engine.uri.hosts" -}}
 {{- regexFind "^[^/?]+" (regexReplaceAll "^[^:]+://([^@]+@)?" . "") -}}

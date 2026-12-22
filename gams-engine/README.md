@@ -122,6 +122,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | config.maxPendingJobDurationSeconds | int | `120` | Max duration (seconds) a job can remain pending |
 | config.maxPendingJobs | int | `5` | Max pending jobs in the queue before new ones are held |
 | config.workerStartupDurationSeconds | int | `0` | Volume quota deduction per worker spawned |
+| containerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | securityContext of all containers, compliant with the "restricted" Pod Security Standard |
 | dependencyChecker.affinity | object | `{}` | Affinity settings for pod assignment |
 | dependencyChecker.extraEnv | list | `[]` | Extra environment variables for dependencyChecker |
 | dependencyChecker.image.pullSecrets | list | `[]` | Image pull secrets |
@@ -158,7 +159,8 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | gams-license-server.licenseServer.networkPolicy.extraEgress | list | `[{"ports":[{"port":5432,"protocol":"TCP"}],"to":[{"podSelector":{"matchLabels":{"app.kubernetes.io/name":"gams-engine"}}}]}]` | Lets the license server and its migration Job reach Engine's PostgreSQL. With an external Engine database, replace it with a rule for that database. |
 | gams-license-server.licenseServer.replicaCount | int | `1` |  |
 | gamsLicenseServer.enabled | bool | `false` | Enable to install the bundled GAMS License Server |
-| global | object | `{"dnsNamespace":"kube-system","imagePullSecrets":[],"imageRegistry":"","nodeSelector":{},"nodeSelectorSts":{},"tolerations":[],"tolerationsSts":[],"useNetworkPolicies":true}` | --------------------------------------------------------------- |
+| global | object | `{"compatibility":{"openshift":{"adaptSecurityContext":"auto"}},"dnsNamespace":"kube-system","imagePullSecrets":[],"imageRegistry":"","nodeSelector":{},"nodeSelectorSts":{},"tolerations":[],"tolerationsSts":[],"useNetworkPolicies":true}` | --------------------------------------------------------------- |
+| global.compatibility.openshift.adaptSecurityContext | string | `"auto"` | Drop runAsUser, runAsGroup and fsGroup from the security contexts on OpenShift so that the SCC assigns them (auto: if OpenShift is detected, force: e.g. for `helm template`, which cannot detect it, disabled: e.g. if the namespace uses the anyuid SCC) |
 | global.dnsNamespace | string | `"kube-system"` | Namespace of the cluster DNS pods (k8s-app: kube-dns), used in NetworkPolicy DNS egress rules |
 | global.imagePullSecrets | list | `[]` | List of image pull secrets |
 | global.imageRegistry | string | `""` | Global Docker image registry |
@@ -247,16 +249,18 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | mongodb.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | mongodb.persistence.size | string | `"8Gi"` | Size of the persistent volume |
 | mongodb.persistence.storageClassName | string | `""` | Storage Class to use |
+| mongodb.podSecurityContext | object | `{"fsGroup":999,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":999,"runAsUser":999}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | mongodb.resources.limits | object | `{"memory":"6Gi"}` | Resource limits |
 | mongodb.resources.requests | object | `{"cpu":"500m","memory":"5Gi"}` | Resource requests |
 | pgBouncer.affinity | object | `{}` | Affinity settings for pod assignment |
 | pgBouncer.image.pullSecrets | list | `[]` | Image pull secrets |
-| pgBouncer.image.registry | string | `"docker.io"` | Image registry |
-| pgBouncer.image.repository | string | `"bitnamilegacy/pgbouncer"` | Image repository |
-| pgBouncer.image.tag | string | `"1.24.1"` | Image tag |
+| pgBouncer.image.registry | string | `"docker.io/gams"` | Image registry |
+| pgBouncer.image.repository | string | `"engine-pgbouncer"` | Image repository |
+| pgBouncer.image.tag | string | `""` | Image tag |
 | pgBouncer.networkPolicy.extraEgress | list | `[]` | Extra egress rules |
 | pgBouncer.resources.limits | object | `{"memory":"300Mi"}` | Resource limits |
 | pgBouncer.resources.requests | object | `{"cpu":"100m","memory":"200Mi"}` | Resource requests |
+| podSecurityContext | object | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod securityContext of all pods, compliant with the "restricted" Pod Security Standard |
 | postgresql.affinity | object | `{}` | Affinity settings for pod assignment |
 | postgresql.database | string | `"gams_engine"` | The default database name. Only used if the chart-managed internal PostgreSQL database is used (if postgresql.externalDatabase.enabled: false). |
 | postgresql.databaseUser | string | `"gams_engine"` | The default database user. Only used if the chart-managed internal PostgreSQL database is used (if postgresql.externalDatabase.enabled: false). |
@@ -271,6 +275,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | postgresql.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | postgresql.persistence.size | string | `"4Gi"` | Size of the persistent volume |
 | postgresql.persistence.storageClassName | string | `""` | Storage Class to use |
+| postgresql.podSecurityContext | object | `{"fsGroup":70,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":70,"runAsUser":70}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | postgresql.resources.limits | object | `{"memory":"3Gi"}` | Resource limits |
 | postgresql.resources.requests | object | `{"cpu":"500m","memory":"2Gi"}` | Resource requests |
 | postgresqlMigrate.image.registry | string | `"docker.io/gams"` | Image registry |
@@ -291,6 +296,7 @@ The following table lists the configurable parameters of the GAMS Engine chart a
 | rabbitmq.persistence.accessMode | string | `"ReadWriteOnce"` | Access mode for the volume |
 | rabbitmq.persistence.size | string | `"4Gi"` | Size of the persistent volume |
 | rabbitmq.persistence.storageClassName | string | `""` | Storage Class to use |
+| rabbitmq.podSecurityContext | object | `{"fsGroup":101,"fsGroupChangePolicy":"OnRootMismatch","runAsGroup":101,"runAsUser":100}` | Merged into the global podSecurityContext; the image's own user, so that existing data stays accessible |
 | rabbitmq.rabbitmqConf | string | `""` | rabbitmq.conf content. If empty, the chart's built-in default is used |
 | rabbitmq.resources.limits | object | `{"memory":"6Gi"}` | Resource limits |
 | rabbitmq.resources.requests | object | `{"cpu":"500m","memory":"5Gi"}` | Resource requests |
