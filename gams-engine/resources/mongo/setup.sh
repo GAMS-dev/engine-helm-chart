@@ -369,7 +369,7 @@ db.createUser({
 db.schema_migrations.drop();
 db.schema_migrations.insertOne({
   dirty: false,
-  version: 16,
+  version: 17,
 });
 
 
