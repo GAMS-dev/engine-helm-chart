@@ -87,13 +87,17 @@ CREATE TABLE submission (
 	status INTEGER NOT NULL, 
 	stdout_filename VARCHAR, 
 	submitted_at TIMESTAMP WITHOUT TIME ZONE, 
+	queued_at TIMESTAMP WITHOUT TIME ZONE, 
 	token UUID NOT NULL, 
 	tag VARCHAR, 
 	pool_label VARCHAR, 
+	job_executable VARCHAR, 
+	env JSONB DEFAULT '{}'::jsonb NOT NULL, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(app_user_id) REFERENCES app_user (id)
 );
 CREATE INDEX ix_submission_token ON submission (token);
+CREATE INDEX ix_submission_queued_pool_label ON submission (pool_label) WHERE status = 0;
 CREATE TABLE invitation_code (
 	id SERIAL NOT NULL, 
 	token VARCHAR NOT NULL, 
@@ -256,6 +260,21 @@ CREATE TABLE submission_priority (
 	PRIMARY KEY (submission_id), 
 	FOREIGN KEY(submission_id) REFERENCES submission (id)
 );
+CREATE TABLE submission_resource_stats (
+	submission_id INTEGER NOT NULL, 
+	recorded_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	max_rss_kilobytes BIGINT, 
+	cpu_user_seconds FLOAT, 
+	cpu_system_seconds FLOAT, 
+	cgroup_peak_memory_kilobytes BIGINT, 
+	cgroup_cpu_usage_seconds FLOAT, 
+	cgroup_throttled_seconds FLOAT, 
+	cgroup_memory_limit_kilobytes BIGINT, 
+	cgroup_cpu_limit_millicores BIGINT, 
+	wall_time_seconds FLOAT, 
+	PRIMARY KEY (submission_id), 
+	FOREIGN KEY(submission_id) REFERENCES submission (id)
+);
 CREATE TABLE invitation_code_user_role (
 	id SERIAL NOT NULL, 
 	invitation_code_id INTEGER NOT NULL, 
@@ -369,10 +388,10 @@ CREATE TABLE invitation_code_identity_tuple (
 	FOREIGN KEY(invitation_code_id) REFERENCES invitation_code (id) ON DELETE CASCADE, 
 	FOREIGN KEY(identity_tuple_id) REFERENCES identity_tuple (id) ON DELETE SET NULL
 );
-INSERT INTO app_user (username, password_hash, deleted) VALUES ('admin', 'scrypt:32768:8:1$XrjPghC2Zs1NgdZq$9fa3986ba6777a5a29778908a8cc701ad1563df4617cfe1b1cb3f493fbd69d6a83e4b813205719cc806df706e720d30917c47b8dc1dd0e8499368e2a50fb381a', false) RETURNING app_user.id;
+INSERT INTO app_user (username, password_hash, deleted) VALUES ('admin', 'scrypt:32768:8:1$SrrkuOOpYPGzYcKw$6f5f719f3278b1332bcd7415734dd8ebe119b4f99807f64ae70bf2a35de88cc797a9773eff057e33e74094a6be1fd70ecd507adec33c907a37d24341e4683fd1', false) RETURNING app_user.id;
 INSERT INTO app_user_role (user_id, role) VALUES (1, 'admin');
 INSERT INTO identity_provider (name, label, is_main_identity_provider, hidden) VALUES ('gams_engine', 'Login', true, false) RETURNING identity_provider.id;
-INSERT INTO schema_migrations (version, dirty) VALUES (20, false);
+INSERT INTO schema_migrations (version, dirty) VALUES (22, false);
 
 CREATE VIEW user_tree AS SELECT inviter_id, app_user_id FROM invitation_code WHERE app_user_id IS NOT NULL;
 GRANT INSERT, SELECT ON submission TO broker;
@@ -390,6 +409,8 @@ GRANT USAGE, SELECT ON invitation_code_user_role_id_seq TO broker;
 GRANT INSERT, SELECT, DELETE, UPDATE ON invitation_code_namespace_permission TO broker;
 GRANT USAGE, SELECT ON invitation_code_namespace_permission_id_seq TO broker;
 GRANT USAGE, SELECT ON submission_text_entry_id_seq TO broker;
+GRANT SELECT ON submission_resource_stats TO broker;
+GRANT SELECT, INSERT, UPDATE ON submission_resource_stats TO worker;
 GRANT SELECT ON submission_text_entry TO cleaner;
 GRANT SELECT ON submission TO cleaner;
 GRANT UPDATE, SELECT ON submission TO cleaner;

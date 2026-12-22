@@ -44,7 +44,7 @@ spec:
             failureThreshold: 3
             httpGet:
               path: /api/version
-              port: 80
+              port: 4000
               scheme: HTTP
             initialDelaySeconds: 10
             periodSeconds: 10
@@ -154,7 +154,7 @@ spec:
             - name: uwsgi-socket
               mountPath: /tmp
           ports:
-            - containerPort: 80
+            - containerPort: 4000
           env:
             - name: mount_url
               value: "/"
@@ -166,6 +166,8 @@ spec:
               value: {{ $rootUrl | quote }}
             - name: ENGINE_URL
               value: {{ $mountApiUrl | quote }}
+            - name: ENGINE_HTTP_PORT
+              value: "4000"
             - name: BASE_URL
               value: "/"
             - name: NGINX_ENVSUBST_TEMPLATE_SUFFIX

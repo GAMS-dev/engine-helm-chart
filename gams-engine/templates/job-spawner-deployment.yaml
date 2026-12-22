@@ -48,6 +48,10 @@ spec:
               value: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.workerImage.registry "repository" .Values.jobSpawner.workerImage.repository "tag" (coalesce .Values.jobSpawner.workerImage.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
             - name: GMS_RUNNER_SPWN_WORKER_IMAGE_PULL_SECRETS
               value: '{{ coalesce (join "," .Values.jobSpawner.workerImage.pullSecrets) (join "," .Values.global.imagePullSecrets) }}'
+            - name: GMS_RUNNER_SPWN_WORKER_IMAGE_SIDECAR
+              value: {{ include "common.images.image" (dict "imageRoot" (dict "registry" .Values.jobSpawner.workerImageSidecar.registry "repository" .Values.jobSpawner.workerImageSidecar.repository "tag" (coalesce .Values.jobSpawner.workerImageSidecar.tag .Values.image.tag .Chart.AppVersion)) "global" .Values.global) }}
+            - name: GMS_RUNNER_SPWN_WORKER_IMAGE_SIDECAR_PULL_SECRETS
+              value: '{{ coalesce (join "," .Values.jobSpawner.workerImageSidecar.pullSecrets) (join "," .Values.global.imagePullSecrets) }}'
             - name: GMS_RUNNER_RABBIT_HOST
               value:  {{ include "gams-engine.prefixname" . }}-queue
             - name: GMS_RUNNER_SPWN_WORKER_QUEUE_HOST
@@ -77,7 +81,7 @@ spec:
                 secretKeyRef:
                   name: {{ include "gams-engine.prefixname" . }}-secret
                   key: GMS_RUNNER_MONGO_SPAWNER_URI
-            - name: GMS_RUNNER_WORKER_MONGO_CONNECTION_URI
+            - name: GMS_RUNNER_SPWN_WORKER_MONGO_CONNECTION_URI
               value: GMS_RUNNER_MONGO_WORKER_URI
 {{- else }}
             - name: GMS_RUNNER_MONGO_SPWN_USER
